@@ -1,0 +1,19 @@
+{
+  "name": "amayloo-play-house",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Website and staff portal for Amayloo Play House",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "npx --yes netlify-cli dev",
+    "deploy": "bash deploy.sh",
+    "deploy:preview": "npx --yes netlify-cli deploy --dir=public --functions=netlify/functions",
+    "check": "node --check netlify/functions/api.js && node --check netlify/lib/config.js"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  }
+}

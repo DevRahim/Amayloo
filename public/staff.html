@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Staff — Amayloo Play House</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/staff.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="/"><span class="brand-dot"></span><span>Amayloo — Staff</span></a>
+      <a class="btn btn-small btn-ghost" href="/">Back to website</a>
+    </div>
+  </header>
+
+  <main class="staff-wrap">
+    <!-- LOGIN -->
+    <section id="login-box" class="staff-login">
+      <h1>Staff login</h1>
+      <form id="login-form" class="form">
+        <label>Staff password <input type="password" name="password" required autocomplete="current-password"></label>
+        <button class="btn" type="submit">Log in</button>
+      </form>
+      <p id="login-msg" class="msg err hidden" role="alert"></p>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="hidden">
+      <div class="topbar">
+        <h1>Staff dashboard</h1>
+        <button id="logout-btn" class="btn btn-small btn-ghost" type="button">Log out</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b id="playing-count">0</b>Children playing now</div>
+        <div class="stat"><b id="t-visits">0</b>Visits today</div>
+        <div class="stat"><b id="t-revenue">₹0</b>Collected today</div>
+        <div class="stat"><b id="t-playing">0</b>Still playing (today)</div>
+      </div>
+
+      <!-- LIVE PLAY LIST -->
+      <div class="panel">
+        <h2>Who is playing right now <span class="muted">auto-refreshes every 30 s</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Child</th><th>Parent / guardian</th><th>Package</th><th>Time (start → end)</th><th>Remaining</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="active-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CHECK-IN -->
+      <div class="panel">
+        <h2>New check-in</h2>
+        <form id="checkin-form" class="form">
+          <div class="form-row">
+            <label>Relation
+              <select name="guardianRelation">
+                <option>Mother</option><option>Father</option><option>Parent</option><option>Guardian</option><option>Other</option>
+              </select>
+            </label>
+            <label>Parent / guardian name <input type="text" name="guardianName" required maxlength="60"></label>
+          </div>
+          <div class="form-row">
+            <label>Phone number <input type="tel" name="phone" required maxlength="20" inputmode="tel"></label>
+            <label>Child name <input type="text" name="childName" required maxlength="60"></label>
+          </div>
+          <div class="form-row">
+            <label>Child age (years) <input type="number" name="childAge" min="0" max="12" step="1"></label>
+            <label>Package <select id="pkg" name="packageId" required></select></label>
+          </div>
+          <label>Notes (allergies, health, etc.) <textarea name="notes" maxlength="200" rows="2"></textarea></label>
+          <button class="btn" type="submit">Check in &amp; start timer</button>
+          <p id="checkin-msg" class="msg hidden" role="status"></p>
+        </form>
+      </div>
+
+      <!-- TODAY -->
+      <div class="panel">
+        <h2>Today's visits</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Time in</th><th>Child</th><th>Parent / guardian</th><th>Package</th><th>Paid</th><th>Status</th></tr></thead>
+            <tbody id="today-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PHOTOS -->
+      <div class="panel">
+        <h2>Gallery photos</h2>
+        <form id="photo-form" class="form">
+          <label>Photos (JPG, PNG or WebP — you can pick many)
+            <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple required>
+          </label>
+          <div class="form-row">
+            <label>Album <input type="text" name="album" value="General" maxlength="60" placeholder="e.g. Birthday parties"></label>
+            <label>Caption (optional) <input type="text" name="caption" maxlength="120"></label>
+          </div>
+          <button class="btn btn-alt" type="submit">Upload photos</button>
+          <p id="photo-msg" class="msg hidden" role="status"></p>
+        </form>
+        <div id="photo-admin" class="photo-admin photo-admin-gap"></div>
+      </div>
+
+      <!-- ENQUIRIES -->
+      <div class="panel">
+        <h2>Messages from the Contact page</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Received</th><th>Name</th><th>Reason</th><th>Message</th></tr></thead>
+            <tbody id="enquiry-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

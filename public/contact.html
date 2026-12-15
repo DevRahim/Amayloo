@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact Us — Amayloo Play House</title>
+  <meta name="description" content="Contact Amayloo Play House: call, WhatsApp, get directions or send us a message.">
+  <link rel="canonical" href="https://amayloo.com/contact">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/main.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="/"><span class="brand-dot"></span><span data-site="name">Amayloo Play House</span></a>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+      <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/gallery.html">Gallery</a></li>
+        <li><a href="/about.html">About Us</a></li>
+        <li><a href="/prices.html">Prices</a></li>
+        <li><a href="/contact.html">Contact Us</a></li>
+        <li><a href="/staff.html">Staff Login</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="container">
+        <h1 class="center">Contact Us</h1>
+        <p class="center muted">We would love to hear from you.</p>
+        <div class="grid">
+          <div class="card">
+            <ul class="info-list">
+              <li><strong>Phone</strong><a data-link="tel" href="#"><span data-site="phone"></span></a></li>
+              <li><strong>WhatsApp</strong><a data-link="wa" href="#" target="_blank" rel="noopener">Chat with us</a></li>
+              <li><strong>Address</strong><span data-site="address"></span><br>
+                <a data-link="map" href="#" target="_blank" rel="noopener">Open in Google Maps</a></li>
+              <li><strong>Timings</strong><span data-site="hours"></span></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Send us a message</h3>
+            <form id="contact-form" class="form" novalidate>
+              <!-- Hidden honeypot field: real visitors never see or fill it -->
+              <div class="honeypot" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+              <label>Your name
+                <input type="text" name="name" required maxlength="80" autocomplete="name"></label>
+              <label>Phone number
+                <input type="tel" name="phone" required maxlength="20" autocomplete="tel" inputmode="tel"></label>
+              <label>Reason
+                <select name="reason">
+                  <option value="Visit / booking">Visit / booking</option>
+                  <option value="Birthday party">Birthday party</option>
+                  <option value="Prices">Prices</option>
+                  <option value="Feedback">Feedback</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+              <label>Message
+                <textarea name="message" required maxlength="1000"></textarea></label>
+              <button class="btn" type="submit">Send message</button>
+              <p id="contact-msg" class="msg hidden" role="status"></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div><strong data-site="name">Amayloo Play House</strong><p data-site="tagline"></p></div>
+      <div><strong>Address</strong><p data-site="address"></p></div>
+      <div><strong>Timings</strong><p data-site="hours"></p>
+        <p>Phone: <span data-site="phone"></span></p></div>
+    </div>
+    <p class="copy">© Amayloo Play House. All rights reserved.</p>
+  </footer>
+</body>
+</html>

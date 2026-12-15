@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gallery — Amayloo Play House</title>
+  <meta name="description" content="Photos from Amayloo Play House: see our play area, slides and happy kids.">
+  <link rel="canonical" href="https://amayloo.com/gallery">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/main.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="/"><span class="brand-dot"></span><span data-site="name">Amayloo Play House</span></a>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+      <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/gallery.html">Gallery</a></li>
+        <li><a href="/about.html">About Us</a></li>
+        <li><a href="/prices.html">Prices</a></li>
+        <li><a href="/contact.html">Contact Us</a></li>
+        <li><a href="/staff.html">Staff Login</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="container">
+        <h1 class="center">Gallery</h1>
+        <p class="center muted">Take a peek at the fun!</p>
+        <div id="album-filters" class="filters" aria-label="Albums"></div>
+        <div id="gallery-grid" class="gallery" aria-live="polite"></div>
+        <div class="btn-row">
+          <a class="btn btn-alt" data-link="photos" href="#" target="_blank" rel="noopener">View full album on Google Photos</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="lightbox" class="lightbox" aria-label="Photo preview"></dialog>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div><strong data-site="name">Amayloo Play House</strong><p data-site="tagline"></p></div>
+      <div><strong>Address</strong><p data-site="address"></p></div>
+      <div><strong>Timings</strong><p data-site="hours"></p>
+        <p>Phone: <span data-site="phone"></span></p></div>
+    </div>
+    <p class="copy">© Amayloo Play House. All rights reserved.</p>
+  </footer>
+</body>
+</html>
