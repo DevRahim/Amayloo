@@ -1,0 +1,142 @@
+// End-to-end test of every feature, run in headless Chromium at phone size.
+// Start the server first: npm run dev:local   (then: npm run test:e2e)
+import { createRequire } from "node:module";
+const { chromium } = createRequire(import.meta.url)("/opt/node-tools/node_modules/playwright/index.js");
+import fs from "node:fs";
+
+const BASE = process.env.BASE_URL || "http://localhost:8888";
+const PASSWORD = process.env.STAFF_PASSWORD || "amayloo-test";
+const PHOTO = process.env.TEST_PHOTO || "/tmp/claude-0/s/525550925944/scratchpad/v2-home.png";
+const results = [];
+const check = (name, ok, detail = "") => {
+  results.push({ name, ok });
+  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  — " + detail : ""}`);
+};
+
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+const page = await ctx.newPage();
+const pageErrors = [];
+page.on("pageerror", (e) => pageErrors.push(e.message));
+// Expected 401s come from the deliberate wrong-password and bad-login tests; ignore only those
+page.on("console", (m) => m.type() === "error" && !m.text().includes("401") && pageErrors.push(m.text()));
+
+// Answer the browser prompts used by the "+ Time" button in order
+let promptAnswers = [];
+page.on("dialog", async (d) => {
+  if (d.type() === "prompt") await d.accept(promptAnswers.shift() ?? "0");
+  else await d.accept();
+});
+
+// ---- Public pages ----
+for (const [url, title] of [["/", "Amayloo"], ["/gallery.html", "Gallery"], ["/about.html", "About"], ["/prices.html", "Prices"], ["/contact.html", "Contact"]]) {
+  const r = await page.goto(BASE + url, { waitUntil: "networkidle" });
+  check(`page loads: ${url}`, r.status() === 200 && (await page.title()).includes(title));
+}
+await page.goto(BASE + "/prices.html", { waitUntil: "networkidle" });
+const priceCards = await page.locator("#price-cards article").count();
+check("prices show 4 packages from config", priceCards === 4, `found ${priceCards}`);
+
+await page.goto(BASE + "/", { waitUntil: "networkidle" });
+const navOk = await page.locator(".nav-links a").count();
+check("nav has 6 links", navOk === 6, `found ${navOk}`);
+
+// ---- Contact form ----
+await page.goto(BASE + "/contact.html", { waitUntil: "networkidle" });
+await page.fill('#contact-form input[name=name]', "Test Parent");
+await page.fill('#contact-form input[name=phone]', "9876543210");
+await page.fill('#contact-form textarea[name=message]', "Hi, what are your timings on Sunday?");
+await page.click('#contact-form button[type=submit]');
+await page.waitForSelector("#contact-msg:not(.hidden)");
+check("contact form accepts valid message", (await page.textContent("#contact-msg")).includes("Thank you"));
+
+await page.goto(BASE + "/contact.html", { waitUntil: "networkidle" });
+await page.click('#contact-form button[type=submit]');
+await page.waitForSelector("#contact-msg:not(.hidden)");
+check("contact form rejects empty fields", (await page.textContent("#contact-msg")).includes("Please enter"));
+
+// ---- Staff login ----
+await page.goto(BASE + "/staff.html", { waitUntil: "networkidle" });
+await page.fill('#login-form input[name=password]', "wrong-password");
+await page.click('#login-form button[type=submit]');
+await page.waitForSelector("#login-msg:not(.hidden)", { timeout: 8000 });
+check("wrong password is rejected", (await page.textContent("#login-msg")).includes("Wrong password"));
+
+await page.fill('#login-form input[name=password]', PASSWORD);
+await page.click('#login-form button[type=submit]');
+await page.waitForSelector("#dashboard:not(.hidden)", { timeout: 8000 });
+check("correct password opens dashboard", true);
+
+// Contact enquiry should show in staff portal
+await page.waitForFunction(() => document.querySelector("#enquiry-body")?.textContent.includes("Test Parent"), null, { timeout: 8000 }).catch(() => {});
+check("contact message appears in staff enquiries", (await page.textContent("#enquiry-body")).includes("Test Parent"));
+
+// ---- Check-in ----
+const toNum = (t) => Number(String(t).replace(/[^0-9]/g, "")) || 0;
+const revenueBefore = toNum(await page.textContent("#t-revenue"));
+await page.selectOption("#pkg", "60");
+await page.selectOption('select[name=guardianRelation]', "Mother");
+await page.fill('#checkin-form input[name=guardianName]', "Asha Sharma");
+await page.fill('#checkin-form input[name=phone]', "9123456780");
+await page.fill('#checkin-form input[name=childName]', "Aarav");
+await page.fill('#checkin-form input[name=childAge]', "4");
+await page.click('#checkin-form button[type=submit]');
+await page.waitForSelector("#checkin-msg:not(.hidden)", { timeout: 8000 });
+check("check-in succeeds", (await page.textContent("#checkin-msg")).includes("Aarav"));
+
+await page.waitForFunction(() => document.querySelector("#active-body")?.textContent.includes("Aarav"), null, { timeout: 8000 });
+const count1 = await page.textContent("#playing-count");
+check("live list shows child with playing count 1", count1.trim() === "1" && (await page.textContent("#active-body")).includes("Aarav"), `count=${count1.trim()}`);
+const remaining1 = await page.textContent("#active-body");
+check("live list shows remaining minutes", /\d+ min left/.test(remaining1), (remaining1.match(/\d+ min left/) || ["-"])[0]);
+
+// ---- Extend time (+ Time button: minutes then amount) ----
+promptAnswers = ["30", "100"];
+await page.click('#active-body button[data-act="extend"]');
+await page.waitForTimeout(1200);
+const remaining2 = (await page.textContent("#active-body")).match(/\d+ min left/)?.[0] || "";
+const mins2 = parseInt(remaining2, 10);
+check("+30 min extends remaining time (> 60 min)", mins2 > 60, remaining2);
+const today1 = await page.textContent("#t-revenue");
+const delta = toNum(today1) - revenueBefore;
+check("collection rises by ₹250 package + ₹100 extra = ₹350", delta === 350, "delta=" + delta);
+
+// ---- Gallery upload ----
+fs.existsSync(PHOTO) || (() => { throw new Error("test photo missing: " + PHOTO); })();
+await page.setInputFiles('#photo-form input[name=photos]', PHOTO);
+await page.fill('#photo-form input[name=album]', "Test album");
+await page.fill('#photo-form input[name=caption]', "E2E photo");
+await page.click('#photo-form button[type=submit]');
+await page.waitForSelector('#photo-msg:not(.hidden)', { timeout: 30000 });
+check("photo upload succeeds", (await page.textContent("#photo-msg")).includes("uploaded"));
+await page.waitForFunction(() => document.querySelectorAll("#photo-admin img").length >= 1, null, { timeout: 8000 }).catch(() => {});
+check("uploaded photo appears in staff gallery admin", (await page.locator("#photo-admin img").count()) >= 1);
+
+await page.goto(BASE + "/gallery.html", { waitUntil: "networkidle" });
+const pubImgs = await page.locator("#gallery-grid img").count();
+check("uploaded photo appears on public gallery", pubImgs >= 1, `images=${pubImgs}`);
+const filters = await page.locator("#album-filters button").allTextContents();
+check("album filter shows uploaded album", filters.includes("Test album"), filters.join(", "));
+
+// ---- Check out ----
+await page.goto(BASE + "/staff.html", { waitUntil: "networkidle" });
+await page.waitForSelector("#dashboard:not(.hidden)", { timeout: 8000 }).catch(() => {});
+// session survives reload (token in sessionStorage)
+check("session persists after reload", await page.isVisible("#dashboard"));
+await page.waitForFunction(() => document.querySelector("#active-body")?.textContent.includes("Aarav"), null, { timeout: 8000 });
+await page.click('#active-body button[data-act="checkout"]');
+await page.waitForFunction(() => document.querySelector("#playing-count")?.textContent.trim() === "0", null, { timeout: 8000 });
+check("check out removes child from playing list", (await page.textContent("#playing-count")).trim() === "0");
+check("today's log shows the visit as left", (await page.textContent("#today-body")).includes("Left"));
+
+// ---- Logout ----
+await page.click("#logout-btn");
+await page.waitForSelector("#login-box:not(.hidden)", { timeout: 5000 });
+check("logout returns to login screen", true);
+
+check("no JavaScript errors on pages", pageErrors.length === 0, pageErrors.length ? pageErrors.slice(0, 3).join(" | ") : "");
+
+await browser.close();
+const failed = results.filter((r) => !r.ok).length;
+console.log(`\n${results.length - failed}/${results.length} checks passed`);
+process.exit(failed ? 1 : 0);

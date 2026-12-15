@@ -129,3 +129,15 @@ If the gallery becomes large (many hundreds of photos, or many visitors) you can
 | Prices or gallery do not show | Check the site is deployed with the `netlify/functions` folder; open `https://amayloo.com/api/config`. |
 | "Image too large" on upload | The app resizes photos; very large files may still be rejected. Try a smaller photo. |
 | Changes to the site are not visible | Run `./deploy.sh` again, then refresh with Ctrl+Shift+R. |
+
+## 10. Run and test locally
+
+```bash
+npm install
+npm run dev:local       # http://localhost:8888 (in-memory data, resets on restart)
+npm run test:e2e        # in another terminal: 26 browser checks at phone size
+```
+
+- Local staff password: `amayloo-test` (override with `STAFF_PASSWORD=...`).
+- `dev:local` uses an in-memory stand-in for Netlify Blobs (`tests/blobs-shim.mjs`). It is for testing only. Production uses real Netlify Blobs.
+- `test:e2e` needs Playwright and a Chromium browser. Set `TEST_PHOTO` to any JPG/PNG to change the upload test image.

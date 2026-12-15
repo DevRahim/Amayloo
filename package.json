@@ -11,7 +11,9 @@
     "dev": "npx --yes netlify-cli dev",
     "deploy": "bash deploy.sh",
     "deploy:preview": "npx --yes netlify-cli deploy --dir=public --functions=netlify/functions",
-    "check": "node --check netlify/functions/api.js && node --check netlify/lib/config.js"
+    "check": "node --check netlify/functions/api.js && node --check netlify/lib/config.js",
+    "dev:local": "node --import ./tests/register-hook.mjs scripts/dev-server.mjs",
+    "test:e2e": "node tests/e2e.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.12"
