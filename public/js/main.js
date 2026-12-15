@@ -7,13 +7,6 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-// ---------- Language (English default, Hindi optional) ----------
-export const LANG = "en";
-document.documentElement.dataset.lang = LANG;
-
-// Pick the Hindi or English value of a config object, e.g. pick(pkg, "name") -> pkg.nameHi when Hindi
-export const pick = (obj, key) => (LANG === "hi" && obj[key + "Hi"]) || obj[key] || "";
-
 const STR = {
   en: {
     mostPopular: "Most popular", perMin: "min", fullDay: "full day", perLabel: "/",
@@ -54,7 +47,7 @@ function setupNav() {
 
 // ---------- Fill business details everywhere (name, phone, address, links) ----------
 function fillSiteDetails(site) {
-  $$("[data-site]").forEach((el) => (el.textContent = pick(site, el.dataset.site)));
+  $$("[data-site]").forEach((el) => (el.textContent = site[el.dataset.site]));
   $$("[data-link]").forEach((el) => {
     const kind = el.dataset.link;
     if (kind === "tel") el.href = "tel:" + site.phone.replace(/[^\d+]/g, "");
@@ -76,9 +69,9 @@ function renderPackages(packages, site, container, limit) {
       return `
       <article class="card">
         ${p.popular ? `<span class="badge">${esc(t("mostPopular"))}</span>` : ""}
-        <h3>${esc(pick(p, "name"))}</h3>
+        <h3>${esc(p.name)}</h3>
         <div class="price">${esc(site.currency)}${esc(p.price)} <small>${esc(t("perLabel"))} ${esc(unit)}</small></div>
-        <p class="muted">${esc(pick(p, "description"))}</p>
+        <p class="muted">${esc(p.description)}</p>
       </article>`;
     })
     .join("");
@@ -193,7 +186,7 @@ async function init() {
     fillSiteDetails(cfg.site);
     if ($("#packages")) renderPackages(cfg.packages, cfg.site, $("#packages"), 3);
     if ($("#price-cards")) renderPackages(cfg.packages, cfg.site, $("#price-cards"));
-    if ($("#price-notes")) $("#price-notes").innerHTML = cfg.priceNotes.map((n) => `<li>${esc(LANG === "hi" ? n.hi : n.en)}</li>`).join("");
+    if ($("#price-notes")) $("#price-notes").innerHTML = cfg.priceNotes.map((n) => `<li>${esc(n)}</li>`).join("");
   } catch {
     // Site still shows the static text if the API is temporarily unavailable
   }
