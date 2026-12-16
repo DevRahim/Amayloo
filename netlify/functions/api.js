@@ -77,8 +77,10 @@ const samePassword = (given, real) => {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 };
 
-const data = () => getStore({ name: "amayloo-data", consistency: "strong" });
-const photos = () => getStore({ name: "amayloo-photos", consistency: "strong" });
+// Default ("eventual") consistency: strong reads need an extra URL this function setup does not provide.
+// Effect: a logout or price change can take up to about a minute to show on every page.
+const data = () => getStore({ name: "amayloo-data" });
+const photos = () => getStore({ name: "amayloo-photos" });
 
 // Fetch all sessions for a given day (YYYY-MM-DD)
 async function sessionsForDay(day) {
