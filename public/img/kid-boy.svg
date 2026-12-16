@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 300" role="img" aria-label="Smiling boy jumping with arms out">
+  <!-- Ground shadow: shrinks when he is in the air -->
+  <ellipse cx="110" cy="284" rx="52" ry="9" fill="#2B1B5E" opacity=".16">
+    <animate attributeName="rx" values="52;36;52" keyTimes="0;0.5;1" dur="1.3s" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values=".16;.07;.16" keyTimes="0;0.5;1" dur="1.3s" repeatCount="indefinite"/>
+  </ellipse>
+
+  <!-- Whole body jumps; a little squash on landing -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 0 -26; 0 0" keyTimes="0;0.5;1" dur="1.3s" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1" repeatCount="indefinite"/>
+
+    <g stroke="#2B1B5E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <!-- Legs -->
+      <line x1="92" y1="208" x2="86" y2="258" stroke-width="28"/>
+      <line x1="128" y1="208" x2="134" y2="258" stroke-width="28"/>
+      <line x1="92" y1="208" x2="86" y2="258" stroke="#FFD3AE" stroke-width="20"/>
+      <line x1="128" y1="208" x2="134" y2="258" stroke="#FFD3AE" stroke-width="20"/>
+      <!-- Sneakers -->
+      <ellipse cx="80" cy="266" rx="20" ry="11" fill="#FFFFFF"/>
+      <ellipse cx="140" cy="266" rx="20" ry="11" fill="#FFFFFF"/>
+      <path d="M68 268 Q80 274 92 268" fill="none" stroke="#FF5A5F" stroke-width="4"/>
+      <path d="M128 268 Q140 274 152 268" fill="none" stroke="#FF5A5F" stroke-width="4"/>
+
+      <!-- Red shorts -->
+      <path d="M70 168 Q110 158 150 168 L156 214 Q132 226 110 214 Q88 226 64 214 Z" fill="#FF4D5A"/>
+
+      <!-- Blue t-shirt -->
+      <path d="M74 120 Q110 108 146 120 L152 182 Q110 192 68 182 Z" fill="#2F9BEA"/>
+      <path d="M96 116 Q110 126 124 116" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+
+      <!-- Left arm, flapping outward -->
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="0 76 132; -24 76 132; 0 76 132" dur="0.65s" repeatCount="indefinite"/>
+        <line x1="76" y1="132" x2="34" y2="114" stroke-width="26"/>
+        <line x1="76" y1="132" x2="34" y2="114" stroke="#FFD3AE" stroke-width="18"/>
+        <circle cx="28" cy="110" r="11" fill="#FFD3AE"/>
+      </g>
+      <!-- Right arm, flapping outward -->
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="0 144 132; 24 144 132; 0 144 132" dur="0.65s" repeatCount="indefinite"/>
+        <line x1="144" y1="132" x2="186" y2="114" stroke-width="26"/>
+        <line x1="144" y1="132" x2="186" y2="114" stroke="#FFD3AE" stroke-width="18"/>
+        <circle cx="192" cy="110" r="11" fill="#FFD3AE"/>
+      </g>
+    </g>
+
+    <!-- Head -->
+    <g stroke="#2B1B5E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <circle cx="56" cy="92" r="11" fill="#FFD3AE"/>
+      <circle cx="164" cy="92" r="11" fill="#FFD3AE"/>
+      <circle cx="110" cy="88" r="56" fill="#FFD3AE"/>
+      <!-- Brown hair with a cowlick -->
+      <path d="M52 90 Q46 26 110 24 Q174 26 168 90 Q160 60 132 58 Q116 40 96 56 Q74 58 62 76 Q56 82 52 90 Z" fill="#6A3B20"/>
+      <path d="M92 36 Q104 22 120 30" fill="none" stroke="#9A5E34" stroke-width="6"/>
+      <!-- Cheeks -->
+    </g>
+    <ellipse cx="78" cy="108" rx="9" ry="6" fill="#FF8FB1" opacity=".85"/>
+    <ellipse cx="142" cy="108" rx="9" ry="6" fill="#FF8FB1" opacity=".85"/>
+    <!-- Happy closed eyes (smiling squint) -->
+    <path d="M78 92 Q88 80 98 92" fill="none" stroke="#2B1B5E" stroke-width="5" stroke-linecap="round"/>
+    <path d="M122 92 Q132 80 142 92" fill="none" stroke="#2B1B5E" stroke-width="5" stroke-linecap="round"/>
+    <!-- Big open grin -->
+    <path d="M92 110 Q110 134 128 110 Z" fill="#2B1B5E" stroke="#2B1B5E" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M99 116 Q110 118 121 116 L119 121 Q110 124 101 121 Z" fill="#FFFFFF"/>
+    <path d="M104 128 Q110 132 116 128 Q110 125 104 128 Z" fill="#FF6F8E"/>
+  </g>
+</svg>

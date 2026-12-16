@@ -6,13 +6,14 @@
   <title>Gallery — Amayloo Play House</title>
   <meta name="description" content="Photos from Amayloo Play House: see our play area, slides and happy kids.">
   <link rel="canonical" href="https://amayloo.com/gallery">
+  <link rel="icon" href="/img/logo-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/style.css">
   <script type="module" src="/js/main.js" defer></script>
 </head>
 <body>
   <header class="site-header">
     <div class="container nav">
-      <a class="brand" href="/"><span class="brand-dot"></span><span data-site="name">Amayloo Play House</span></a>
+      <a class="brand" href="/"><img class="brand-dot" src="/img/logo-mark.svg" alt="" width="44" height="44"><span data-site="name">Amayloo Play House</span></a>
       <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
       <ul class="nav-links">
         <li><a href="/">Home</a></li>
@@ -20,12 +21,12 @@
         <li><a href="/about.html">About Us</a></li>
         <li><a href="/prices.html">Prices</a></li>
         <li><a href="/contact.html">Contact Us</a></li>
-        <li><a href="/staff.html">Staff Login</a></li>
       </ul>
     </div>
   </header>
 
-  <main>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <main id="main">
     <section class="section">
       <div class="container">
         <h1 class="center">Gallery</h1>
@@ -41,6 +42,7 @@
 
   <dialog id="lightbox" class="lightbox" aria-label="Photo preview"></dialog>
 
+  <nav class="mobile-cta" aria-label="Quick actions"><a class="btn" data-link="tel" href="#">Call us</a><a class="btn btn-alt" href="/contact.html">Plan your visit</a></nav>
   <footer class="site-footer">
     <div class="container footer-grid">
       <div><strong data-site="name">Amayloo Play House</strong><p data-site="tagline"></p></div>

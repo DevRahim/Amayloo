@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-label="Cuddly orange bear">
+  <g stroke="#2B1B5E" stroke-width="4" stroke-linejoin="round">
+    <animateTransform attributeName="transform" type="translate" values="0 0; 0 -5; 0 0" dur="2s" repeatCount="indefinite"/>
+    <!-- Ears -->
+    <circle cx="44" cy="48" r="20" fill="#FFB347"/>
+    <circle cx="136" cy="48" r="20" fill="#FFB347"/>
+    <circle cx="44" cy="50" r="10" fill="#FF8FB1"/>
+    <circle cx="136" cy="50" r="10" fill="#FF8FB1"/>
+    <!-- Head -->
+    <circle cx="90" cy="96" r="58" fill="#FFB347"/>
+    <!-- Muzzle -->
+    <ellipse cx="90" cy="118" rx="28" ry="22" fill="#FFE1B8"/>
+    <!-- Nose -->
+    <ellipse cx="90" cy="110" rx="9" ry="6" fill="#2B1B5E"/>
+    <!-- Smile -->
+    <path d="M78 124 Q90 136 102 124" fill="none" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <!-- Eyes blink -->
+  <g>
+    <animate attributeName="opacity" values="1;1;1;0;1;1" keyTimes="0;0.6;0.8;0.82;0.85;1" dur="3.6s" repeatCount="indefinite"/>
+    <circle cx="70" cy="90" r="7" fill="#2B1B5E"/>
+    <circle cx="110" cy="90" r="7" fill="#2B1B5E"/>
+    <circle cx="72" cy="87" r="2.4" fill="#fff"/>
+    <circle cx="112" cy="87" r="2.4" fill="#fff"/>
+  </g>
+  <ellipse cx="56" cy="110" rx="8" ry="5" fill="#FF8FB1" opacity=".7"/>
+  <ellipse cx="124" cy="110" rx="8" ry="5" fill="#FF8FB1" opacity=".7"/>
+</svg>

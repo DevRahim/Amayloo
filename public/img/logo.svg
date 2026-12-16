@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 466" role="img" aria-label="Amayloo Play House logo">
+  <!-- Castle mark, scaled up and centred above the wordmark -->
+  <g transform="translate(160 -10) scale(1.4)">
+    <g>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" from="0 100 40" to="360 100 40" dur="18s" repeatCount="indefinite"/>
+        <g stroke="#FFB020" stroke-width="5" stroke-linecap="round">
+          <line x1="100" y1="6" x2="100" y2="14"/>
+          <line x1="66" y1="40" x2="72" y2="40"/>
+          <line x1="128" y1="40" x2="134" y2="40"/>
+          <line x1="75" y1="15" x2="80" y2="20"/>
+          <line x1="125" y1="15" x2="120" y2="20"/>
+        </g>
+      </g>
+      <circle cx="100" cy="40" r="22" fill="#FFC933" stroke="#2B1B5E" stroke-width="4"/>
+      <rect x="86" y="36" width="12" height="8" rx="3" fill="#2B1B5E"/>
+      <rect x="102" y="36" width="12" height="8" rx="3" fill="#2B1B5E"/>
+      <path d="M89 52 Q100 60 111 52" fill="none" stroke="#2B1B5E" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 0; 0 -4; 0 0" dur="3.2s" repeatCount="indefinite"/>
+      <ellipse cx="22" cy="116" rx="10" ry="12" fill="#FF6FA3" stroke="#2B1B5E" stroke-width="3"/>
+      <path d="M22 128 L19 134 L25 134 Z" fill="#FF6FA3"/>
+    </g>
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 0; 0 -5; 0 0" dur="2.6s" repeatCount="indefinite"/>
+      <ellipse cx="178" cy="112" rx="10" ry="12" fill="#7C5CFF" stroke="#2B1B5E" stroke-width="3"/>
+      <path d="M178 124 L175 130 L181 130 Z" fill="#7C5CFF"/>
+    </g>
+    <rect x="30" y="92" width="32" height="80" rx="6" fill="#FF8FB1" stroke="#2B1B5E" stroke-width="4"/>
+    <path d="M26 94 L46 58 L66 94 Z" fill="#FF5A5F" stroke="#2B1B5E" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="30" y="120" width="32" height="7" fill="#FFE1EC"/>
+    <rect x="30" y="146" width="32" height="7" fill="#FFE1EC"/>
+    <rect x="138" y="92" width="32" height="80" rx="6" fill="#4ECDC4" stroke="#2B1B5E" stroke-width="4"/>
+    <path d="M134 94 L154 58 L174 94 Z" fill="#FFC933" stroke="#2B1B5E" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="138" y="120" width="32" height="7" fill="#D6FBF7"/>
+    <rect x="138" y="146" width="32" height="7" fill="#D6FBF7"/>
+    <rect x="64" y="82" width="72" height="90" rx="6" fill="#FFD23F" stroke="#2B1B5E" stroke-width="4"/>
+    <rect x="64" y="70" width="16" height="16" fill="#FFD23F" stroke="#2B1B5E" stroke-width="4"/>
+    <rect x="92" y="70" width="16" height="16" fill="#FFD23F" stroke="#2B1B5E" stroke-width="4"/>
+    <rect x="120" y="70" width="16" height="16" fill="#FFD23F" stroke="#2B1B5E" stroke-width="4"/>
+    <path d="M88 172 V142 Q88 124 100 124 Q112 124 112 142 V172 Z" fill="#7C5CFF" stroke="#2B1B5E" stroke-width="4"/>
+    <path d="M116 172 L118 146 L140 172 Z" fill="#4AB8FF" stroke="#2B1B5E" stroke-width="3" stroke-linejoin="round"/>
+    <g fill="#FFFFFF" stroke="#2B1B5E" stroke-width="3">
+      <circle cx="26" cy="182" r="10"/>
+      <circle cx="40" cy="178" r="12"/>
+      <circle cx="56" cy="184" r="9"/>
+      <circle cx="150" cy="184" r="9"/>
+      <circle cx="166" cy="178" r="12"/>
+      <circle cx="180" cy="182" r="10"/>
+    </g>
+  </g>
+
+  <!-- Wordmark -->
+  <g font-family="'Arial Rounded MT Bold', Nunito, 'Segoe UI', system-ui, sans-serif" font-weight="900" text-anchor="middle" stroke="#2B1B5E" stroke-linejoin="round" paint-order="stroke">
+    <text x="300" y="344" font-size="96" fill="#FFC933" stroke-width="12" textLength="520" lengthAdjust="spacingAndGlyphs">AMAYLOO</text>
+    <text x="300" y="396" font-size="42" fill="#FFFFFF" stroke-width="7" letter-spacing="6" textLength="380" lengthAdjust="spacing">PLAYHOUSE</text>
+  </g>
+  <text x="300" y="446" text-anchor="middle" font-family="'Arial Rounded MT Bold', Nunito, 'Segoe UI', system-ui, sans-serif" font-weight="800" font-size="22" fill="#0E9F94" textLength="470" lengthAdjust="spacing">LITTLE FEET, BIG ADVENTURE!</text>
+</svg>

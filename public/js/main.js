@@ -184,6 +184,14 @@ async function init() {
   try {
     const cfg = await getConfig();
     fillSiteDetails(cfg.site);
+    if (cfg.promo?.text) {
+      // Promotion set by staff: a bright strip above the page content
+      const strip = document.createElement("div");
+      strip.className = "promo-strip";
+      strip.setAttribute("role", "status");
+      strip.textContent = cfg.promo.text;
+      document.querySelector("main")?.before(strip);
+    }
     if ($("#packages")) renderPackages(cfg.packages, cfg.site, $("#packages"), 3);
     if ($("#price-cards")) renderPackages(cfg.packages, cfg.site, $("#price-cards"));
     if ($("#price-notes")) $("#price-notes").innerHTML = cfg.priceNotes.map((n) => `<li>${esc(n)}</li>`).join("");

@@ -21,7 +21,7 @@ Read this first in any new session. It lists what the client asked for, what is 
 | About Us | `public/about.html` | Story (placeholder), promise, house rules |
 | Prices | `public/prices.html` | Package cards from config, price notes |
 | Contact Us | `public/contact.html` | Phone, WhatsApp, address, hours, contact form with honeypot |
-| Staff Login | `public/staff.html` | Staff portal (see section 4) |
+| Staff portal (hidden) | `public/staff.html` at `/staff` | Not linked from the public site; staff type `/staff` in the browser (see section 4) |
 | 404 | `public/404.html` | Not-found page |
 
 - Mobile menu (hamburger) on small screens.
@@ -34,7 +34,10 @@ Login uses one staff password (`STAFF_PASSWORD`). The session lasts 12 hours.
 - **Check-in:** relation (Mother, Father, Parent, Guardian, Other), parent or guardian name, phone, child name, child age, package, notes. The timer starts at once.
 - **Who is playing now:** each child, start and end time, minutes left (yellow at 5 minutes or less, red when over time), with buttons to add time (minutes plus amount paid) and to check out. Auto-refreshes every 30 seconds.
 - **Today:** visits, money collected, and children still playing, with a log table.
-- **Gallery admin:** upload one or many photos (resized in the browser to about 1600 px), set album and caption, and delete photos.
+- **Gallery admin:** upload one or many photos (resized in the browser to about 1600 px), edit caption and album, hide a photo from the website without deleting it, or delete it.
+- **Prices & offers (staff-managed):** edit package names, minutes, prices, descriptions, on-sale flag and the "Most popular" badge. Saved prices are what the website shows and what the desk charges. Falls back to `netlify/lib/config.js` until staff save once.
+- **Promotion banner:** a line of text shown across the top of the public site, turned on and off by staff.
+- **Coupon codes:** percent or fixed-amount codes with a minimum package price, expiry date, max uses and an on/off switch. Staff check a code at the desk before check-in; the server re-checks it and counts each use. Past check-ins keep their saved discount.
 - **Enquiries:** messages from the Contact page.
 - Staff pages are marked `noindex`.
 
@@ -68,7 +71,7 @@ README.md                  setup, deploy and client guide
 
 ### API routes
 - Public: `GET /api/config`, `GET /api/gallery`, `GET /api/photo/:id`, `POST /api/contact`
-- Staff (Bearer token): `POST /api/staff/login`, `POST /api/staff/checkin`, `POST /api/staff/extend`, `POST /api/staff/checkout`, `GET /api/staff/active`, `GET /api/staff/today`, `POST /api/staff/photo`, `POST /api/staff/photo/delete`, `GET /api/staff/enquiries`
+- Staff (Bearer token): `POST /api/staff/login`, `GET /api/staff/settings`, `POST /api/staff/packages`, `POST /api/staff/promo`, `GET /api/staff/coupons`, `POST /api/staff/coupon`, `POST /api/staff/coupon/delete`, `POST /api/staff/coupon/check`, `POST /api/staff/checkin` (optional `couponCode`), `POST /api/staff/extend`, `POST /api/staff/checkout`, `GET /api/staff/active`, `GET /api/staff/today`, `GET /api/staff/photos`, `POST /api/staff/photo`, `POST /api/staff/photo/update`, `POST /api/staff/photo/delete`, `GET /api/staff/enquiries`
 
 ### Data
 - Netlify Blobs stores: `amayloo-data` (sessions, enquiries) and `amayloo-photos` (photos with metadata).

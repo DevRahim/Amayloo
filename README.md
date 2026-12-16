@@ -1,13 +1,14 @@
 # Amayloo Play House — Website & Staff Portal
 
-Fast static website (Home, Gallery, About Us, Prices, Contact Us, Staff Login) hosted on **Netlify**,
+Fast static website (Home, Gallery, About Us, Prices, Contact Us) hosted on **Netlify**. The staff portal is hidden from the menu and opens at `/staff`,
 with a small backend (Netlify Functions + Netlify Blobs) for:
 
 - Staff login (password protected)
 - Child check-in: parent/guardian, child, package, phone, notes
 - Live "who is playing now" list with remaining time, extend time, check out
 - Today's visits and money collected
-- Gallery photo upload, albums, captions and delete
+- Gallery photo upload, albums, captions, hide and delete
+- Prices and packages, promotion banner, and coupon codes managed from the portal
 - Messages from the Contact Us form
 
 Nothing needs a paid service. Everything runs on Netlify's free tier for a small play area.

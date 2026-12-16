@@ -8,10 +8,10 @@ export const SITE = {
   name: "Amayloo Play House",
   domain: "amayloo.com",
   tagline: "A safe, clean and joyful play area for little ones",
-  phone: "+91 00000 00000",            // PLACEHOLDER
-  whatsapp: "910000000000",            // PLACEHOLDER: country code + number, no + or spaces
-  address: "PLACEHOLDER: full address, city, state, PIN",
-  mapsLink: "https://maps.google.com/?q=Amayloo+Play+House", // PLACEHOLDER: paste your real Google Maps link
+  phone: "+91 73580 89171",            // from the poster; confirm
+  whatsapp: "917358089171",            // country code + number, no + or spaces
+  address: "Shop no: D6, Society no: 123, Mhada, Malvani, Malad West, Mumbai 400095", // from the poster; confirm
+  mapsLink: "https://maps.google.com/?q=Shop+no+D6+Society+no+123+Mhada+Malvani+Malad+West+400095", // replace with the exact Google Maps pin link if you have it
   hours: "Every day · 10:00 AM – 8:00 PM", // PLACEHOLDER
   currency: "₹",
   // Optional: paste your Google Photos shared-album link. Shown as a button on the Gallery page.

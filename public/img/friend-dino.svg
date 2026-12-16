@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" role="img" aria-label="Friendly green dinosaur">
+  <g stroke="#2B1B5E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Tail wagging -->
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="-6 60 130; 8 60 130; -6 60 130" dur="1.6s" repeatCount="indefinite"/>
+      <path d="M52 124 Q14 118 18 90 Q24 104 52 110 Z" fill="#4ECDC4"/>
+    </g>
+    <!-- Legs -->
+    <rect x="70" y="130" width="22" height="34" rx="11" fill="#4ECDC4"/>
+    <rect x="110" y="130" width="22" height="34" rx="11" fill="#4ECDC4"/>
+    <!-- Body -->
+    <ellipse cx="100" cy="116" rx="60" ry="36" fill="#4ECDC4"/>
+    <!-- Spots -->
+    <circle cx="80" cy="110" r="6" fill="#FFC933"/>
+    <circle cx="112" cy="104" r="5" fill="#FFC933"/>
+    <circle cx="124" cy="122" r="4" fill="#FFC933"/>
+  </g>
+  <!-- Head bobs -->
+  <g stroke="#2B1B5E" stroke-width="4" stroke-linejoin="round">
+    <animateTransform attributeName="transform" type="translate" values="0 0; 0 -4; 0 0" dur="1.6s" repeatCount="indefinite"/>
+    <path d="M128 98 Q132 52 156 56 Q172 62 162 96 Z" fill="#4ECDC4"/>
+    <ellipse cx="146" cy="82" rx="36" ry="28" fill="#4ECDC4"/>
+    <!-- Eye -->
+    <circle cx="150" cy="74" r="8" fill="#fff"/>
+    <circle cx="152" cy="75" r="4" fill="#2B1B5E"/>
+    <!-- Smile -->
+    <path d="M160 94 Q172 100 178 90" fill="none" stroke-width="4"/>
+    <!-- Little tooth -->
+    <path d="M170 92 L173 98 L176 92" fill="#fff" stroke-width="2"/>
+  </g>
+</svg>

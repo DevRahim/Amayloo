@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Staff — Amayloo Play House</title>
+  <link rel="icon" href="/img/logo-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/style.css">
   <script type="module" src="/js/staff.js" defer></script>
 </head>
 <body>
   <header class="site-header">
     <div class="container nav">
-      <a class="brand" href="/"><span class="brand-dot"></span><span>Amayloo — Staff</span></a>
+      <a class="brand" href="/"><img class="brand-dot" src="/img/logo-mark.svg" alt="" width="44" height="44"><span>Amayloo — Staff</span></a>
       <a class="btn btn-small btn-ghost" href="/">Back to website</a>
     </div>
   </header>
@@ -34,88 +35,164 @@
         <button id="logout-btn" class="btn btn-small btn-ghost" type="button">Log out</button>
       </div>
 
-      <div class="stats">
-        <div class="stat"><b id="playing-count">0</b>Children playing now</div>
-        <div class="stat"><b id="t-visits">0</b>Visits today</div>
-        <div class="stat"><b id="t-revenue">₹0</b>Collected today</div>
-        <div class="stat"><b id="t-playing">0</b>Still playing (today)</div>
-      </div>
+      <nav class="tabs" aria-label="Staff sections">
+        <button class="tab" type="button" data-tab="desk" aria-pressed="true">Desk</button>
+        <button class="tab" type="button" data-tab="pricing" aria-pressed="false">Prices &amp; offers</button>
+        <button class="tab" type="button" data-tab="gallery" aria-pressed="false">Gallery</button>
+        <button class="tab" type="button" data-tab="messages" aria-pressed="false">Messages</button>
+      </nav>
 
-      <!-- LIVE PLAY LIST -->
-      <div class="panel">
-        <h2>Who is playing right now <span class="muted">auto-refreshes every 30 s</span></h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Child</th><th>Parent / guardian</th><th>Package</th><th>Time (start → end)</th><th>Remaining</th><th>Actions</th></tr>
-            </thead>
-            <tbody id="active-body"></tbody>
-          </table>
+      <!-- ===== DESK ===== -->
+      <div id="tab-desk" class="tab-panel">
+        <div class="stats">
+          <div class="stat"><b id="playing-count">0</b>Children playing now</div>
+          <div class="stat"><b id="t-visits">0</b>Visits today</div>
+          <div class="stat"><b id="t-revenue">₹0</b>Collected today</div>
+          <div class="stat"><b id="t-discount">₹0</b>Discounts given today</div>
+        </div>
+
+        <div class="panel">
+          <h2>Who is playing right now <span>auto-refreshes every 30 s</span></h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Child</th><th>Parent / guardian</th><th>Package</th><th>Time (start → end)</th><th>Remaining</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="active-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>New check-in</h2>
+          <form id="checkin-form" class="form">
+            <div class="form-row">
+              <label>Relation
+                <select name="guardianRelation">
+                  <option>Mother</option><option>Father</option><option>Parent</option><option>Guardian</option><option>Other</option>
+                </select>
+              </label>
+              <label>Parent / guardian name <input type="text" name="guardianName" required maxlength="60"></label>
+            </div>
+            <div class="form-row">
+              <label>Phone number <input type="tel" name="phone" required maxlength="20" inputmode="tel"></label>
+              <label>Child name <input type="text" name="childName" required maxlength="60"></label>
+            </div>
+            <div class="form-row">
+              <label>Child age (years) <input type="number" name="childAge" min="0" max="12" step="1"></label>
+              <label>Package <select id="pkg" name="packageId" required></select></label>
+            </div>
+            <div class="form-row coupon-row">
+              <label>Coupon code (optional) <input type="text" name="couponCode" maxlength="20" autocomplete="off" placeholder="e.g. SUMMER20"></label>
+              <button id="check-coupon" class="btn btn-small btn-ghost" type="button">Check code</button>
+            </div>
+            <p id="coupon-preview" class="preview muted" aria-live="polite"></p>
+            <label>Notes (allergies, health, etc.) <textarea name="notes" maxlength="200" rows="2"></textarea></label>
+            <button class="btn" type="submit">Check in &amp; start timer</button>
+            <p id="checkin-msg" class="msg hidden" role="status"></p>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Today's visits</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Time in</th><th>Child</th><th>Parent / guardian</th><th>Package</th><th>Paid</th><th>Status</th></tr></thead>
+              <tbody id="today-body"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      <!-- CHECK-IN -->
-      <div class="panel">
-        <h2>New check-in</h2>
-        <form id="checkin-form" class="form">
-          <div class="form-row">
-            <label>Relation
-              <select name="guardianRelation">
-                <option>Mother</option><option>Father</option><option>Parent</option><option>Guardian</option><option>Other</option>
-              </select>
+      <!-- ===== PRICES & OFFERS ===== -->
+      <div id="tab-pricing" class="tab-panel hidden">
+        <div class="panel">
+          <h2>Packages and prices <span>what parents see and what the desk charges</span></h2>
+          <form id="packages-form" class="form">
+            <div id="pkg-rows" class="pkg-rows"></div>
+            <div class="btn-row btn-row-left">
+              <button id="add-pkg" class="btn btn-small btn-ghost" type="button">+ Add package</button>
+              <button class="btn btn-alt" type="submit">Save packages</button>
+            </div>
+            <p id="packages-msg" class="msg hidden" role="status"></p>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Promotion banner <span>shown across the top of the website</span></h2>
+          <form id="promo-form" class="form">
+            <label class="check"><input type="checkbox" name="enabled"> Show the promotion on the website</label>
+            <label>Promotion text <input type="text" name="text" maxlength="140" placeholder="e.g. Weekday special: 20% off 1-hour packages"></label>
+            <button class="btn btn-alt" type="submit">Save promotion</button>
+            <p id="promo-msg" class="msg hidden" role="status"></p>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Coupon codes</h2>
+          <form id="coupon-form" class="form">
+            <div class="form-row">
+              <label>Code <input type="text" name="code" required maxlength="20" placeholder="SUMMER20" autocomplete="off"></label>
+              <label>Type
+                <select name="type">
+                  <option value="percent">Percent off (%)</option>
+                  <option value="flat">Fixed amount off (₹)</option>
+                </select>
+              </label>
+            </div>
+            <div class="form-row">
+              <label>Value <input type="number" name="value" required min="1" step="1"></label>
+              <label>Minimum package price (₹) <input type="number" name="minAmount" min="0" step="1" value="0"></label>
+            </div>
+            <div class="form-row">
+              <label>Max uses (0 = unlimited) <input type="number" name="maxUses" min="0" step="1" value="0"></label>
+              <label>Expires on (optional) <input type="date" name="expiresOn"></label>
+            </div>
+            <label class="check"><input type="checkbox" name="active" checked> Code is active</label>
+            <button class="btn btn-alt" type="submit">Save coupon</button>
+            <p id="coupon-msg" class="msg hidden" role="status"></p>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Code</th><th>Offer</th><th>Min</th><th>Used</th><th>Expires</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="coupon-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== GALLERY ===== -->
+      <div id="tab-gallery" class="tab-panel hidden">
+        <div class="panel">
+          <h2>Upload photos</h2>
+          <form id="photo-form" class="form">
+            <label>Photos (JPG, PNG or WebP — you can pick many)
+              <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple required>
             </label>
-            <label>Parent / guardian name <input type="text" name="guardianName" required maxlength="60"></label>
-          </div>
-          <div class="form-row">
-            <label>Phone number <input type="tel" name="phone" required maxlength="20" inputmode="tel"></label>
-            <label>Child name <input type="text" name="childName" required maxlength="60"></label>
-          </div>
-          <div class="form-row">
-            <label>Child age (years) <input type="number" name="childAge" min="0" max="12" step="1"></label>
-            <label>Package <select id="pkg" name="packageId" required></select></label>
-          </div>
-          <label>Notes (allergies, health, etc.) <textarea name="notes" maxlength="200" rows="2"></textarea></label>
-          <button class="btn" type="submit">Check in &amp; start timer</button>
-          <p id="checkin-msg" class="msg hidden" role="status"></p>
-        </form>
-      </div>
-
-      <!-- TODAY -->
-      <div class="panel">
-        <h2>Today's visits</h2>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Time in</th><th>Child</th><th>Parent / guardian</th><th>Package</th><th>Paid</th><th>Status</th></tr></thead>
-            <tbody id="today-body"></tbody>
-          </table>
+            <div class="form-row">
+              <label>Album <input type="text" name="album" value="General" maxlength="60" placeholder="e.g. Birthday parties"></label>
+              <label>Caption (optional) <input type="text" name="caption" maxlength="120"></label>
+            </div>
+            <button class="btn btn-alt" type="submit">Upload photos</button>
+            <p id="photo-msg" class="msg hidden" role="status"></p>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Manage photos <span>hide a photo to take it off the website without deleting it</span></h2>
+          <div id="photo-admin" class="photo-admin"></div>
         </div>
       </div>
 
-      <!-- PHOTOS -->
-      <div class="panel">
-        <h2>Gallery photos</h2>
-        <form id="photo-form" class="form">
-          <label>Photos (JPG, PNG or WebP — you can pick many)
-            <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple required>
-          </label>
-          <div class="form-row">
-            <label>Album <input type="text" name="album" value="General" maxlength="60" placeholder="e.g. Birthday parties"></label>
-            <label>Caption (optional) <input type="text" name="caption" maxlength="120"></label>
+      <!-- ===== MESSAGES ===== -->
+      <div id="tab-messages" class="tab-panel hidden">
+        <div class="panel">
+          <h2>Messages from the Contact page</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Received</th><th>Name</th><th>Reason</th><th>Message</th></tr></thead>
+              <tbody id="enquiry-body"></tbody>
+            </table>
           </div>
-          <button class="btn btn-alt" type="submit">Upload photos</button>
-          <p id="photo-msg" class="msg hidden" role="status"></p>
-        </form>
-        <div id="photo-admin" class="photo-admin photo-admin-gap"></div>
-      </div>
-
-      <!-- ENQUIRIES -->
-      <div class="panel">
-        <h2>Messages from the Contact page</h2>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Received</th><th>Name</th><th>Reason</th><th>Message</th></tr></thead>
-            <tbody id="enquiry-body"></tbody>
-          </table>
         </div>
       </div>
     </section>
