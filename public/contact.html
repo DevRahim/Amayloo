@@ -31,7 +31,7 @@
       <div class="container">
         <h1 class="center">Contact Us</h1>
         <p class="center muted">We would love to hear from you.</p>
-        <div class="grid">
+        <div class="grid contact-grid">
           <div class="card">
             <ul class="info-list">
               <li><strong>Phone</strong><a data-link="tel" href="#"><span data-site="phone"></span></a></li>
@@ -50,6 +50,14 @@
                 <input type="text" name="name" required maxlength="80" autocomplete="name"></label>
               <label>Phone number
                 <input type="tel" name="phone" required maxlength="20" autocomplete="tel" inputmode="tel"></label>
+              <div class="form-row">
+                <label>Number of children
+                  <input type="number" name="kids" min="1" max="20" step="1" value="1" required inputmode="numeric"></label>
+                <label>Preferred visit date
+                  <input type="date" name="visitDate" required></label>
+                <label>Preferred time slot
+                  <select name="slot" required><option value="">Loading times…</option></select></label>
+              </div>
               <label>Reason
                 <select name="reason">
                   <option value="Visit / booking">Visit / booking</option>

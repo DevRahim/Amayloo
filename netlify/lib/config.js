@@ -11,7 +11,7 @@ export const SITE = {
   phone: "+91 73580 89171",            // from the poster; confirm
   whatsapp: "917358089171",            // country code + number, no + or spaces
   address: "Shop no: D6, Society no: 123, Mhada, Malvani, Malad West, Mumbai 400095", // from the poster; confirm
-  mapsLink: "https://maps.google.com/?q=Shop+no+D6+Society+no+123+Mhada+Malvani+Malad+West+400095", // replace with the exact Google Maps pin link if you have it
+  mapsLink: "https://maps.app.goo.gl/PqyJYPttU6mELxRS9", // exact Google Maps pin, from the owner
   hours: "Every day · 10:00 AM – 8:00 PM", // PLACEHOLDER
   currency: "₹",
   // Optional: paste your Google Photos shared-album link. Shown as a button on the Gallery page.
@@ -58,5 +58,5 @@ export const PRICE_NOTES = [
   "Socks are mandatory for all children.",
   "Parents or guardians must stay on the premises.",
   "Extra time can be added at the counter at the regular hourly rate.",
-  "Prices are inclusive of GST. (PLACEHOLDER: confirm)",
+  "Prices are inclusive of GST.",
 ];

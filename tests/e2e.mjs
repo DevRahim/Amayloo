@@ -53,17 +53,34 @@ check("mobile menu opens on hamburger tap", menuHiddenAtStart && menuOpen);
 
 // ---- Contact form ----
 await page.goto(BASE + "/contact.html", { waitUntil: "networkidle" });
+const slotCount = await page.locator('#contact-form select[name=slot] option').count();
+check("contact form lists staff time slots", slotCount > 1, `options=${slotCount}`);
+// WhatsApp opens in the real app; in the test we only check the link is requested
+await page.route("https://wa.me/**", (r) => r.fulfill({ status: 200, contentType: "text/html", body: "ok" }));
+const waRequest = page.waitForRequest((req) => req.url().startsWith("https://wa.me/"), { timeout: 8000 }).catch(() => null);
+const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
 await page.fill('#contact-form input[name=name]', "Test Parent");
 await page.fill('#contact-form input[name=phone]', "9876543210");
+await page.fill('#contact-form input[name=kids]', "2");
+await page.fill('#contact-form input[name=visitDate]', tomorrow);
+await page.selectOption('#contact-form select[name=slot]', { index: 1 });
 await page.fill('#contact-form textarea[name=message]', "Hi, what are your timings on Sunday?");
 await page.click('#contact-form button[type=submit]');
 await page.waitForSelector("#contact-msg:not(.hidden)");
 check("contact form accepts valid message", (await page.textContent("#contact-msg")).includes("Thank you"));
+const wa = await waRequest;
+check("after sending, WhatsApp opens with the booking", !!wa && decodeURIComponent(wa.url()).includes("book a visit"), wa ? wa.url().slice(0, 60) : "no request");
+check("WhatsApp link does not contain the parent's name or phone", !!wa && !wa.url().includes("Test+Parent") && !wa.url().includes("9876543210"));
 
 await page.goto(BASE + "/contact.html", { waitUntil: "networkidle" });
 await page.click('#contact-form button[type=submit]');
-await page.waitForSelector("#contact-msg:not(.hidden)");
-check("contact form rejects empty fields", (await page.textContent("#contact-msg")).includes("Please enter"));
+await page.waitForSelector("#contact-form .field-error", { timeout: 5000 });
+const errCount = await page.locator("#contact-form .field-error").count();
+check("contact form rejects empty fields with a message per field", errCount >= 3, `errors=${errCount}`);
+check("required fields show an asterisk", (await page.locator("#contact-form .req").count()) >= 4);
+await page.fill('#contact-form input[name=phone]', "12345");
+await page.click('#contact-form button[type=submit]');
+check("short phone number gets a clear message", (await page.textContent("#contact-form")).includes("valid phone number"));
 
 // ---- Staff login ----
 await page.goto(BASE + "/staff.html", { waitUntil: "networkidle" });
@@ -137,7 +154,7 @@ check("check-in with coupon collects the discounted amount", (await page.textCon
 // ---- Gallery upload ----
 fs.existsSync(PHOTO) || (() => { throw new Error("test photo missing: " + PHOTO); })();
 await page.click('.tab[data-tab="gallery"]');
-await page.setInputFiles('#photo-form input[name=photos]', PHOTO);
+await page.setInputFiles('#photo-input', PHOTO); // hidden picker, same as clicking the drop zone
 await page.fill('#photo-form input[name=album]', "Test album");
 await page.fill('#photo-form input[name=caption]', "E2E photo");
 await page.click('#photo-form button[type=submit]');

@@ -38,20 +38,39 @@ const whole = (v, min, max) => {
 };
 const sign = (data) => crypto.createHmac("sha256", process.env.SESSION_SECRET).update(data).digest("hex");
 
-function makeToken() {
+// Tokens carry a version number. Logging out (or changing it) makes every older token invalid at once.
+const sessionVersion = async () => Number((await data().get("settings/sessionVersion", { type: "json" })) || 0);
+
+async function makeToken() {
   const exp = String(Date.now() + SESSION_HOURS * 3600 * 1000);
-  return `${exp}.${sign(exp)}`;
+  const ver = String(await sessionVersion());
+  return `${exp}.${ver}.${sign(`${exp}.${ver}`)}`;
 }
 
-function checkToken(token) {
+async function checkToken(token) {
   if (!token || !process.env.SESSION_SECRET) return false;
-  const [exp, sig] = token.split(".");
-  if (!exp || !sig) return false;
-  const good = sign(exp);
+  const [exp, ver, sig] = token.split(".");
+  if (!exp || !ver || !sig) return false;
+  const good = sign(`${exp}.${ver}`);
   if (sig.length !== good.length) return false;
   if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(good))) return false;
-  return Number(exp) > Date.now();
+  if (Number(exp) <= Date.now()) return false;
+  return Number(ver) === (await sessionVersion());
 }
+
+// Simple counter-based rate limit. Keys hold a hash of the visitor's IP (never the raw IP).
+async function allowRequest(scope, ip, max, windowMs) {
+  const bucket = Math.floor(Date.now() / windowMs);
+  const who = crypto.createHash("sha256").update(`${ip}|${process.env.SESSION_SECRET || ""}`).digest("hex").slice(0, 24);
+  const key = `ratelimit/${scope}/${who}/${bucket}`;
+  const store = data();
+  const used = Number((await store.get(key, { type: "json" })) || 0);
+  if (used >= max) return false;
+  await store.setJSON(key, used + 1);
+  return true;
+}
+
+const SESSION_ID_RE = /^\d{4}-\d{2}-\d{2}_[a-f0-9]{10}$/;
 
 const samePassword = (given, real) => {
   const a = Buffer.from(String(given ?? "")), b = Buffer.from(String(real ?? ""));
@@ -107,6 +126,58 @@ function validatePackages(list) {
   return { packages: out };
 }
 
+// ---------- About page text (staff-managed) ----------
+const DEFAULT_ABOUT = {
+  intro: "Run by a founder with more than 10 years of experience in children's play areas and parties.",
+  story: "Amayloo Play House was created to give little children a safe, bright and joyful place to run, climb, jump and make new friends. Whether it is a free afternoon, a weekend outing or a birthday celebration, we want every visit to feel warm, easy and full of fun.",
+  founder: "Our founder has spent more than 10 years running children's play areas and organising parties. That experience taught us what young children need to feel safe and happy, and what busy parents need from a visit. It shapes everything here, from how our play areas are set up to how our team looks after every child.",
+  promise: "Our trained staff keep a close eye on every child at all times. We keep the play area clean, check the equipment every day, and ask parents to tell us about any allergies or health needs before play begins.",
+};
+
+async function getAbout() {
+  const saved = await data().get("settings/about", { type: "json" });
+  return saved && saved.story ? { ...DEFAULT_ABOUT, ...saved } : DEFAULT_ABOUT;
+}
+
+function validateAbout(input) {
+  const out = {};
+  for (const [key, max] of [["intro", 200], ["story", 600], ["founder", 600], ["promise", 400]]) {
+    out[key] = clean(input?.[key], max);
+  }
+  if (!out.intro) return { error: "Write the short summary under the heading." };
+  if (!out.story) return { error: "Write the story paragraph." };
+  if (!out.founder) return { error: "Write the founder paragraph." };
+  return { about: out };
+}
+
+// ---------- "Good to know" notes on the prices page (staff-managed) ----------
+async function getNotes() {
+  const saved = await data().get("settings/priceNotes", { type: "json" });
+  return Array.isArray(saved) && saved.length ? saved : PRICE_NOTES;
+}
+
+function validateNotes(list) {
+  if (!Array.isArray(list)) return { error: "Send the notes as a list." };
+  const out = list.map((s) => clean(s, 200)).filter(Boolean);
+  if (out.length < 1 || out.length > 12) return { error: "Keep between 1 and 12 notes." };
+  return { notes: out };
+}
+
+// ---------- visit time slots (staff-managed, shown in the contact form dropdown) ----------
+const DEFAULT_SLOTS = ["10:00 AM", "11:00 AM", "12:00 PM", "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM", "6:00 PM", "7:00 PM"];
+
+async function getSlots() {
+  const saved = await data().get("settings/slots", { type: "json" });
+  return Array.isArray(saved) && saved.length ? saved : DEFAULT_SLOTS;
+}
+
+function validateSlots(list) {
+  if (!Array.isArray(list)) return { error: "Send the slots as a list." };
+  const out = [...new Set(list.map((s) => clean(s, 30)).filter(Boolean))];
+  if (out.length < 1 || out.length > 30) return { error: "Keep between 1 and 30 time slots." };
+  return { slots: out };
+}
+
 // ---------- coupons ----------
 const normaliseCode = (code) => clean(code, 20).toUpperCase().replace(/\s+/g, "");
 
@@ -135,6 +206,7 @@ async function loadPhotos({ includeHidden }) {
       if (!meta) return null; // photo deleted mid-request
       const id = b.key.slice(6);
       const edit = (await overrides.get(`gallery/${id}`, { type: "json" })) || {};
+      if (edit.hidden && !includeHidden) return null; // hidden photos are not listed publicly
       return { id, ...meta.metadata, caption: edit.caption ?? meta.metadata.caption, album: edit.album ?? meta.metadata.album, hidden: !!edit.hidden };
     })
   );
@@ -149,8 +221,14 @@ export const handler = async (event) => {
     const parts = event.path.split("/").filter(Boolean);
     const route = parts.slice(parts.indexOf("api") + 1).join("/");
     const method = event.httpMethod;
-    const body = event.body ? JSON.parse(event.body) : {};
+    let body;
+    try {
+      body = event.body ? JSON.parse(event.body) : {};
+    } catch {
+      return json(400, { error: "Bad request: the data could not be read." });
+    }
     const token = (event.headers.authorization || "").replace(/^Bearer\s+/i, "");
+    const ip = event.headers["x-nf-client-connection-ip"] || event.headers["x-forwarded-for"] || "local";
 
     // ----- public routes -----
     if (method === "GET" && route === "config") {
@@ -159,7 +237,9 @@ export const handler = async (event) => {
       return json(200, {
         site: SITE,
         packages,
-        priceNotes: PRICE_NOTES,
+        priceNotes: await getNotes(),
+        about: await getAbout(),
+        slots: await getSlots(),
         promo: promo.enabled && promo.text ? { text: promo.text } : null,
       });
     }
@@ -171,6 +251,9 @@ export const handler = async (event) => {
     if (method === "GET" && route.startsWith("photo/")) {
       const id = route.slice(6);
       if (!/^[a-z0-9]+$/i.test(id)) return json(400, { error: "Bad photo id" });
+      // A hidden photo is not published, even to someone who knows its link
+      const edit = await data().get(`gallery/${id}`, { type: "json" });
+      if (edit?.hidden) return json(404, { error: "Not found" });
       const result = await photos().getWithMetadata(`photo/${id}`, { type: "arrayBuffer" });
       if (!result) return json(404, { error: "Not found" });
       return {
@@ -190,9 +273,23 @@ export const handler = async (event) => {
       if (!name || phone.replace(/\D/g, "").length < 10 || !message) {
         return json(400, { error: "Please enter name, a valid phone number and a message." });
       }
+      // At most 5 messages per IP per hour, so the form cannot be flooded
+      if (!(await allowRequest("contact", ip, 5, 3600000))) {
+        return json(429, { error: "Too many messages from you in the last hour. Please call us instead." });
+      }
+      // Optional visit booking: a date (today or later) and a slot from the staff-managed list
+      const visitDate = String(body.visitDate || "");
+      const slot = clean(body.slot, 30);
+      const kids = whole(body.kids, 1, 20);
+      if (visitDate || slot) {
+        if (!DAY_RE.test(visitDate) || visitDate < dayKey()) return json(400, { error: "Choose a visit date from today onwards." });
+        if (!(await getSlots()).includes(slot)) return json(400, { error: "Choose a time slot from the list." });
+        if (kids === null) return json(400, { error: "Enter how many children (1 to 20)." });
+      }
       const id = `${Date.now()}_${crypto.randomBytes(4).toString("hex")}`;
       await data().setJSON(`enquiry/${id}`, {
         id, name, phone, message, reason: clean(body.reason, 40), createdAt: Date.now(),
+        visitDate, slot, kids: kids ?? null,
       });
       return json(200, { ok: true });
     }
@@ -202,21 +299,63 @@ export const handler = async (event) => {
       if (!process.env.STAFF_PASSWORD || !process.env.SESSION_SECRET) {
         return json(500, { error: "Server not configured: set STAFF_PASSWORD and SESSION_SECRET in Netlify." });
       }
+      if (process.env.STAFF_PASSWORD.length < 12) {
+        return json(500, { error: "Server not configured: STAFF_PASSWORD must be at least 12 characters." });
+      }
+      // At most 10 login attempts per IP every 15 minutes
+      if (!(await allowRequest("login", ip, 10, 15 * 60000))) {
+        return json(429, { error: "Too many attempts. Please wait 15 minutes and try again." });
+      }
       await new Promise((r) => setTimeout(r, 800)); // slows down password guessing
       if (!samePassword(body.password, process.env.STAFF_PASSWORD)) {
         return json(401, { error: "Wrong password" });
       }
-      return json(200, { token: makeToken() });
+      return json(200, { token: await makeToken() });
     }
 
     // ----- everything below needs a logged-in staff member -----
-    if (route.startsWith("staff/") && !checkToken(token)) {
+    if (route.startsWith("staff/") && !(await checkToken(token))) {
       return json(401, { error: "Please log in again" });
+    }
+
+    if (method === "POST" && route === "staff/logout") {
+      // Ending a session revokes every token issued before it
+      const next = (await sessionVersion()) + 1;
+      await data().setJSON("settings/sessionVersion", next);
+      return json(200, { ok: true });
+    }
+
+    // Staff-only photo preview (the public photo link does not show hidden photos)
+    if (method === "GET" && route.startsWith("staff/preview/")) {
+      const id = route.slice("staff/preview/".length);
+      if (!/^[a-z0-9]+$/i.test(id)) return json(400, { error: "Bad photo id" });
+      const result = await photos().getWithMetadata(`photo/${id}`, { type: "arrayBuffer" });
+      if (!result) return json(404, { error: "Not found" });
+      return {
+        statusCode: 200,
+        headers: { "content-type": result.metadata?.type || "image/jpeg", "cache-control": "no-store" },
+        isBase64Encoded: true,
+        body: Buffer.from(result.data).toString("base64"),
+      };
     }
 
     if (method === "GET" && route === "staff/settings") {
       const promo = (await data().get("settings/promo", { type: "json" })) || { enabled: false, text: "" };
-      return json(200, { packages: await getPackages(), promo });
+      return json(200, { packages: await getPackages(), promo, slots: await getSlots(), priceNotes: await getNotes(), about: await getAbout() });
+    }
+
+    if (method === "POST" && route === "staff/about") {
+      const v = validateAbout(body);
+      if (v.error) return json(400, { error: v.error });
+      await data().setJSON("settings/about", v.about);
+      return json(200, { about: v.about });
+    }
+
+    if (method === "POST" && route === "staff/notes") {
+      const v = validateNotes(body.notes);
+      if (v.error) return json(400, { error: v.error });
+      await data().setJSON("settings/priceNotes", v.notes);
+      return json(200, { notes: v.notes });
     }
 
     if (method === "POST" && route === "staff/packages") {
@@ -224,6 +363,13 @@ export const handler = async (event) => {
       if (v.error) return json(400, { error: v.error });
       await data().setJSON("settings/packages", v.packages);
       return json(200, { packages: v.packages });
+    }
+
+    if (method === "POST" && route === "staff/slots") {
+      const v = validateSlots(body.slots);
+      if (v.error) return json(400, { error: v.error });
+      await data().setJSON("settings/slots", v.slots);
+      return json(200, { slots: v.slots });
     }
 
     if (method === "POST" && route === "staff/promo") {
@@ -327,6 +473,7 @@ export const handler = async (event) => {
     }
 
     if (method === "POST" && route === "staff/extend") {
+      if (!SESSION_ID_RE.test(body.id || "")) return json(400, { error: "Bad session id" });
       const day = String(body.id || "").split("_")[0];
       const key = `sessions/${day}/${body.id}`;
       const store = data();
@@ -346,6 +493,7 @@ export const handler = async (event) => {
     }
 
     if (method === "POST" && route === "staff/checkout") {
+      if (!SESSION_ID_RE.test(body.id || "")) return json(400, { error: "Bad session id" });
       const day = String(body.id || "").split("_")[0];
       const key = `sessions/${day}/${body.id}`;
       const store = data();

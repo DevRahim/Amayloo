@@ -1,5 +1,5 @@
 // Amayloo Play House — staff portal (login, desk, prices & offers, gallery, messages)
-import { esc, getConfig } from "./main.js";
+import { esc, getConfig, markRequired, validateForm } from "./main.js";
 
 const $ = (s) => document.querySelector(s);
 const TOKEN_KEY = "amayloo_staff_token";
@@ -54,6 +54,7 @@ function showDashboard() {
 
 $("#login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (!validateForm(e.target)) return;
   const btn = e.target.querySelector("button");
   btn.disabled = true;
   try {
@@ -75,7 +76,11 @@ $("#login-form").addEventListener("submit", async (e) => {
   }
 });
 
-$("#logout-btn").addEventListener("click", () => logout("Logged out."));
+$("#logout-btn").addEventListener("click", async () => {
+  // Tell the server too, so this token cannot be used again
+  try { await api("staff/logout", { method: "POST" }); } catch { /* still log out here */ }
+  logout("Logged out.");
+});
 
 // ---------- Tabs ----------
 $(".tabs").addEventListener("click", (e) => {
@@ -111,6 +116,7 @@ $("#check-coupon").addEventListener("click", async () => {
 
 $("#checkin-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (!validateForm(e.target)) return;
   const btn = e.target.querySelector("button[type=submit]");
   const f = Object.fromEntries(new FormData(e.target));
   btn.disabled = true;
@@ -188,7 +194,9 @@ $("#active-body").addEventListener("click", async (e) => {
       await api("staff/checkout", { method: "POST", body: { id } });
     } else {
       const minutes = Number(prompt("Extra minutes to add? (e.g. 30, 60)", "30"));
-      if (!minutes) return;
+      if (!Number.isInteger(minutes) || minutes < 1 || minutes > 600) {
+        return alert("Enter whole minutes from 1 to 600.");
+      }
       const amount = Number(prompt(`Amount paid for extra time (${site.currency})?`, "0")) || 0;
       await api("staff/extend", { method: "POST", body: { id, minutes, amount } });
     }
@@ -238,6 +246,7 @@ function packageRow(p = {}, index = 0) {
 
 function renderPackageRows(list) {
   $("#pkg-rows").innerHTML = list.map((p, i) => packageRow(p, i)).join("");
+  markRequired($("#packages-form"));
 }
 
 function readPackageRows() {
@@ -270,6 +279,7 @@ $("#pkg-rows").addEventListener("click", (e) => {
 
 $("#packages-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (!validateForm(e.target)) return;
   const btn = e.target.querySelector("button[type=submit]");
   btn.disabled = true;
   try {
@@ -295,6 +305,9 @@ async function loadPromo(promo) {
 $("#promo-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.target;
+  if (f.enabled.checked && !f.text.value.trim()) {
+    return showMsg($("#promo-msg"), "Write the promotion text before turning it on.");
+  }
   try {
     await api("staff/promo", { method: "POST", body: { enabled: f.enabled.checked, text: f.text.value.trim() } });
     showMsg($("#promo-msg"), f.enabled.checked ? "Promotion is live on the website." : "Promotion turned off.", true);
@@ -342,6 +355,7 @@ async function loadCoupons() {
 
 $("#coupon-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (!validateForm(e.target)) return;
   const f = Object.fromEntries(new FormData(e.target));
   const btn = e.target.querySelector("button[type=submit]");
   btn.disabled = true;
@@ -399,7 +413,10 @@ async function loadPhotos() {
     ? photos
         .map(
           (p) => `<form class="photo-card ${p.hidden ? "is-hidden" : ""}" data-photo="${esc(p.id)}">
-            <img src="/api/photo/${encodeURIComponent(p.id)}" alt="" loading="lazy">
+            <div class="photo-thumb">
+              <img data-preview="${esc(p.id)}" alt="" loading="lazy">
+              ${p.hidden ? `<span class="ribbon">Hidden</span>` : ""}
+            </div>
             <label>Caption <input type="text" name="caption" maxlength="120" value="${esc(p.caption || "")}"></label>
             <label>Album <input type="text" name="album" maxlength="60" value="${esc(p.album || "General")}"></label>
             <label class="check"><input type="checkbox" name="hidden" ${p.hidden ? "checked" : ""}> Hide from website</label>
@@ -411,6 +428,20 @@ async function loadPhotos() {
         )
         .join("")
     : `<p class="empty">No photos uploaded yet.</p>`;
+  await loadPreviews();
+}
+
+// Previews need the staff token, so fetch each one and show it from a local blob URL
+async function loadPreviews() {
+  const token = sessionStorage.getItem(TOKEN_KEY);
+  for (const img of document.querySelectorAll("img[data-preview]")) {
+    try {
+      const r = await fetch(`/api/staff/preview/${encodeURIComponent(img.dataset.preview)}`, {
+        headers: { authorization: `Bearer ${token}` },
+      });
+      if (r.ok) img.src = URL.createObjectURL(await r.blob());
+    } catch { /* leave the placeholder */ }
+  }
 }
 
 // Resize large phone photos in the browser before upload (faster + smaller)
@@ -431,13 +462,49 @@ function compressImage(file, maxSide = 1600, quality = 0.82) {
   });
 }
 
+// ---------- Photo picker: drop zone + click to choose, list before upload ----------
+let pendingFiles = [];
+const dropZone = $("#drop-zone"), photoInput = $("#photo-input");
+
+function renderFileList() {
+  $("#photo-list").innerHTML = pendingFiles
+    .map((f, i) => `<li><span>${esc(f.name)} <small class="muted">${Math.round(f.size / 1024)} KB</small></span>
+      <button type="button" class="btn btn-small btn-ghost" data-file-remove="${i}" aria-label="Remove ${esc(f.name)}">Remove</button></li>`)
+    .join("");
+}
+
+function addFiles(list) {
+  const allowed = [...list].filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type));
+  if (allowed.length < list.length) showMsg($("#photo-msg"), "Only JPG, PNG or WebP photos can be added. Other files were skipped.");
+  pendingFiles.push(...allowed);
+  photoInput.value = "";
+  renderFileList();
+}
+
+dropZone.addEventListener("click", () => photoInput.click());
+dropZone.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); photoInput.click(); }
+});
+photoInput.addEventListener("change", () => addFiles(photoInput.files));
+["dragenter", "dragover"].forEach((type) =>
+  dropZone.addEventListener(type, (e) => { e.preventDefault(); dropZone.classList.add("is-over"); }));
+["dragleave", "drop"].forEach((type) =>
+  dropZone.addEventListener(type, (e) => { e.preventDefault(); dropZone.classList.remove("is-over"); }));
+dropZone.addEventListener("drop", (e) => addFiles(e.dataTransfer.files));
+$("#photo-list").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-file-remove]");
+  if (!btn) return;
+  pendingFiles.splice(Number(btn.dataset.fileRemove), 1);
+  renderFileList();
+});
+
 $("#photo-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const form = e.target;
-  const files = [...form.photos.files];
+  const files = [...pendingFiles];
   const { caption, album } = Object.fromEntries(new FormData(form));
-  if (!files.length) return showMsg($("#photo-msg"), "Choose at least one photo.");
-  const btn = form.querySelector("button");
+  if (!files.length) return showMsg($("#photo-msg"), "Choose or drop at least one photo.");
+  const btn = form.querySelector("button[type=submit]");
   btn.disabled = true;
   let done = 0;
   try {
@@ -449,9 +516,13 @@ $("#photo-form").addEventListener("submit", async (e) => {
     }
     showMsg($("#photo-msg"), `${done} photo(s) uploaded.`, true);
     form.reset();
+    pendingFiles = pendingFiles.slice(done);
+    renderFileList();
     loadPhotos();
   } catch (err) {
     if (err.message !== "expired") showMsg($("#photo-msg"), `${err.message} (${done} uploaded)`);
+    pendingFiles = pendingFiles.slice(done); // keep the photos that did not upload yet
+    renderFileList();
     if (done) loadPhotos();
   } finally {
     btn.disabled = false;
@@ -496,6 +567,7 @@ async function loadEnquiries() {
             <td>${fmtTime(q.createdAt)}</td>
             <td>${esc(q.name)}<br><a href="tel:${esc(q.phone)}">${esc(q.phone)}</a></td>
             <td>${esc(q.reason)}</td>
+            <td>${q.visitDate ? `${esc(q.visitDate)}<br><span class="muted">${esc(q.slot)} · ${esc(q.kids ?? "?")} ${q.kids === 1 ? "child" : "children"}</span>` : "—"}</td>
             <td>${esc(q.message)}</td>
           </tr>`
         )
@@ -505,12 +577,141 @@ async function loadEnquiries() {
 
 // ---------- Load everything ----------
 async function loadSettings() {
-  const { packages, promo } = await api("staff/settings");
+  const { packages, promo, slots, priceNotes, about } = await api("staff/settings");
   allPackages = packages;
   renderPackageRows(packages);
   fillPackageSelect();
   await loadPromo(promo);
+  slotList = [...slots];
+  renderSlots();
+  noteList = [...priceNotes];
+  renderNotes();
+  const aboutForm = $("#about-form");
+  aboutForm.elements.intro.value = about.intro;
+  aboutForm.elements.story.value = about.story;
+  aboutForm.elements.founder.value = about.founder;
+  aboutForm.elements.promise.value = about.promise || "";
 }
+
+$("#about-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!validateForm(e.target)) return;
+  const f = e.target;
+  const btn = f.querySelector("button[type=submit]");
+  btn.disabled = true;
+  try {
+    await api("staff/about", { method: "POST", body: { intro: f.intro.value, story: f.story.value, founder: f.founder.value, promise: f.promise.value } });
+    showMsg($("#about-msg"), "About page saved. Visitors see the new text now.", true);
+  } catch (err) {
+    if (err.message !== "expired") showMsg($("#about-msg"), err.message);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// ---------- "Good to know" notes: one row per note ----------
+let noteList = [];
+
+function renderNotes() {
+  $("#notes-rows").innerHTML = noteList.length
+    ? noteList
+        .map((n, i) => `<div class="note-row">
+            <input type="text" maxlength="200" value="${esc(n)}" data-note="${i}" aria-label="Note ${i + 1}">
+            <button type="button" class="btn btn-small btn-danger" data-note-remove="${i}">Remove</button>
+          </div>`)
+        .join("")
+    : `<p class="muted">No notes yet. Add at least one.</p>`;
+}
+
+function readNotes() {
+  return [...document.querySelectorAll("#notes-rows input[data-note]")].map((i) => i.value.trim());
+}
+
+$("#add-note").addEventListener("click", () => {
+  noteList = readNotes();
+  noteList.push("");
+  renderNotes();
+  document.querySelector(`#notes-rows input[data-note="${noteList.length - 1}"]`)?.focus();
+});
+
+$("#notes-rows").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-note-remove]");
+  if (!btn) return;
+  noteList = readNotes();
+  noteList.splice(Number(btn.dataset.noteRemove), 1);
+  renderNotes();
+});
+
+$("#notes-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const notes = readNotes().filter(Boolean);
+  if (!notes.length) return showMsg($("#notes-msg"), "Add at least one note, or remove the empty rows.");
+  const btn = e.target.querySelector("button[type=submit]");
+  btn.disabled = true;
+  try {
+    const r = await api("staff/notes", { method: "POST", body: { notes } });
+    noteList = [...r.notes];
+    renderNotes();
+    showMsg($("#notes-msg"), "Notes saved. The prices page shows them now.", true);
+  } catch (err) {
+    if (err.message !== "expired") showMsg($("#notes-msg"), err.message);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// ---------- Visit time slots: add / remove chips, then save ----------
+let slotList = [];
+
+function renderSlots() {
+  $("#slot-chips").innerHTML = slotList.length
+    ? slotList
+        .map((s, i) => `<span class="slot-chip">${esc(s)}<button type="button" class="slot-x" data-slot-remove="${i}" aria-label="Remove ${esc(s)}">×</button></span>`)
+        .join("")
+    : `<p class="muted">No times yet. Add at least one.</p>`;
+}
+
+function addSlot() {
+  const input = $("#slot-input");
+  const value = input.value.trim();
+  if (!value) return;
+  if (slotList.some((s) => s.toLowerCase() === value.toLowerCase())) {
+    showMsg($("#slots-msg"), `"${value}" is already in the list.`);
+    return;
+  }
+  slotList.push(value);
+  input.value = "";
+  input.focus();
+  renderSlots();
+}
+
+$("#slot-add").addEventListener("click", addSlot);
+$("#slot-input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); addSlot(); }
+});
+$("#slot-chips").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-slot-remove]");
+  if (!btn) return;
+  slotList.splice(Number(btn.dataset.slotRemove), 1);
+  renderSlots();
+});
+
+$("#slots-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!slotList.length) return showMsg($("#slots-msg"), "Add at least one time before saving.");
+  const btn = e.target.querySelector("button[type=submit]");
+  btn.disabled = true;
+  try {
+    const r = await api("staff/slots", { method: "POST", body: { slots: slotList } });
+    slotList = [...r.slots];
+    renderSlots();
+    showMsg($("#slots-msg"), "Time slots saved. The contact form uses this list now.", true);
+  } catch (err) {
+    if (err.message !== "expired") showMsg($("#slots-msg"), err.message);
+  } finally {
+    btn.disabled = false;
+  }
+});
 
 // Packages and promotion are loaded once per login, so unsaved edits are never wiped by desk actions
 async function loadAll() {
@@ -520,6 +721,10 @@ async function loadAll() {
     if (err.message !== "expired") console.error(err);
   }
 }
+
+// Required-field asterisks on every staff form
+["#login-form", "#checkin-form", "#coupon-form", "#promo-form", "#packages-form", "#slots-form", "#photo-form", "#notes-form", "#about-form"]
+  .forEach((sel) => markRequired(document.querySelector(sel)));
 
 // ---------- Start ----------
 (async function init() {

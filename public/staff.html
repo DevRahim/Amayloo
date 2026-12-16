@@ -119,6 +119,55 @@
         </div>
 
         <div class="panel">
+          <h2>Visit time slots <span>the times parents can pick on the contact form</span></h2>
+          <div class="slot-add">
+            <label>New time
+              <input type="text" id="slot-input" maxlength="30" placeholder="e.g. 11:30 AM" autocomplete="off">
+            </label>
+            <button id="slot-add" class="btn btn-small btn-alt" type="button">+ Add time</button>
+          </div>
+          <div id="slot-chips" class="slot-chips" aria-live="polite"></div>
+          <form id="slots-form" class="form">
+            <div class="btn-row btn-row-left">
+              <button class="btn btn-alt" type="submit">Save time slots</button>
+            </div>
+            <p id="slots-msg" class="msg hidden" role="status"></p>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>About page text <span>what visitors read on the About Us page</span></h2>
+          <form id="about-form" class="form">
+            <label>Short summary under the heading
+              <input type="text" name="intro" maxlength="200" required>
+            </label>
+            <label>Our story
+              <textarea name="story" maxlength="600" rows="4" required></textarea>
+            </label>
+            <label>Our founder and team
+              <textarea name="founder" maxlength="600" rows="4" required></textarea>
+            </label>
+            <label>Our promise
+              <textarea name="promise" maxlength="400" rows="3"></textarea>
+            </label>
+            <button class="btn btn-alt" type="submit">Save About page</button>
+            <p id="about-msg" class="msg hidden" role="status"></p>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>"Good to know" notes <span>shown under the prices on the website</span></h2>
+          <form id="notes-form" class="form">
+            <div id="notes-rows" class="notes-rows"></div>
+            <div class="btn-row btn-row-left">
+              <button id="add-note" class="btn btn-small btn-ghost" type="button">+ Add note</button>
+              <button class="btn btn-alt" type="submit">Save notes</button>
+            </div>
+            <p id="notes-msg" class="msg hidden" role="status"></p>
+          </form>
+        </div>
+
+        <div class="panel">
           <h2>Promotion banner <span>shown across the top of the website</span></h2>
           <form id="promo-form" class="form">
             <label class="check"><input type="checkbox" name="enabled"> Show the promotion on the website</label>
@@ -132,7 +181,7 @@
           <h2>Coupon codes</h2>
           <form id="coupon-form" class="form">
             <div class="form-row">
-              <label>Code <input type="text" name="code" required maxlength="20" placeholder="SUMMER20" autocomplete="off"></label>
+              <label>Code <input type="text" name="code" required maxlength="20" placeholder="SUMMER20" autocomplete="off" pattern="[A-Za-z0-9-]{3,20}" title="Use 3 to 20 letters, numbers or dashes, with no spaces."></label>
               <label>Type
                 <select name="type">
                   <option value="percent">Percent off (%)</option>
@@ -166,9 +215,13 @@
         <div class="panel">
           <h2>Upload photos</h2>
           <form id="photo-form" class="form">
-            <label>Photos (JPG, PNG or WebP — you can pick many)
-              <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple required>
-            </label>
+            <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Choose photos, or drop them here">
+              <strong>Drop photos here</strong>
+              <span>or click to choose files</span>
+              <small>JPG, PNG or WebP · you can add many at once</small>
+              <input type="file" id="photo-input" class="visually-hidden" accept="image/jpeg,image/png,image/webp" multiple tabindex="-1">
+            </div>
+            <ul id="photo-list" class="file-list" aria-live="polite"></ul>
             <div class="form-row">
               <label>Album <input type="text" name="album" value="General" maxlength="60" placeholder="e.g. Birthday parties"></label>
               <label>Caption (optional) <input type="text" name="caption" maxlength="120"></label>
@@ -189,7 +242,7 @@
           <h2>Messages from the Contact page</h2>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Received</th><th>Name</th><th>Reason</th><th>Message</th></tr></thead>
+              <thead><tr><th>Received</th><th>Name</th><th>Reason</th><th>Visit</th><th>Message</th></tr></thead>
               <tbody id="enquiry-body"></tbody>
             </table>
           </div>
