@@ -10,7 +10,7 @@
 //   sessions/<day>/<id>    check-in records
 //   enquiry/<id>           contact form messages
 
-import { getStore } from "@netlify/blobs";
+import { connectLambda, getStore } from "@netlify/blobs";
 import crypto from "node:crypto";
 import { SITE, PACKAGES, PRICE_NOTES } from "../lib/config.js";
 
@@ -217,6 +217,8 @@ async function loadPhotos({ includeHidden }) {
 
 // ---------- handler ----------
 export const handler = async (event) => {
+  // Lambda-style functions must hand the Blobs settings over first, or every store call fails
+  connectLambda(event);
   try {
     const parts = event.path.split("/").filter(Boolean);
     const route = parts.slice(parts.indexOf("api") + 1).join("/");

@@ -5,6 +5,9 @@ const bucket = (name) => {
   return stores.get(name);
 };
 
+// Real Netlify Blobs needs this for Lambda-style functions; the test store needs nothing.
+export function connectLambda() {}
+
 export function getStore(opts) {
   const name = typeof opts === "string" ? opts : opts.name;
   const m = bucket(name);
