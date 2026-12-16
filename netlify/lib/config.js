@@ -6,7 +6,7 @@
 
 export const SITE = {
   name: "Amayloo Play House",
-  domain: "amayloo.com",
+  domain: "amayloo.in",
   tagline: "A safe, clean and joyful play area for little ones",
   phone: "+91 73580 89171",            // from the poster; confirm
   whatsapp: "917358089171",            // country code + number, no + or spaces

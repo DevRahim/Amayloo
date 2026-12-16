@@ -27,12 +27,12 @@ netlify.toml               ← Netlify settings, redirects, security headers
 deploy.sh                  ← one-command production deploy
 ```
 
-## 2. Buy the domain `amayloo.com` (2–3 years)
+## 2. Buy the domain `amayloo.in` (2–3 years)
 
 You can buy from any registrar. Good options: **Cloudflare Registrar** (sells at cost, free WHOIS privacy),
 Namecheap, GoDaddy, BigRock, Hostinger. Steps:
 
-1. Search `amayloo.com` on the registrar and check it is available. (Our quick DNS check found no records,
+1. Search `amayloo.in` on the registrar and check it is available. (Our quick DNS check found no records,
    but that does not guarantee it is free. The registrar is the only reliable check.)
 2. Choose registration period **2 years or 3 years**, and turn on auto-renew.
 3. Pay and make sure the account email is one you control long term.
@@ -56,9 +56,9 @@ Namecheap, GoDaddy, BigRock, Hostinger. Steps:
    | `STAFF_PASSWORD` | A strong password for staff (share only with staff) |
    | `SESSION_SECRET` | A long random text, e.g. run `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
 
-4. Go to **Domain management → Add a domain** and add `amayloo.com`.
+4. Go to **Domain management → Add a domain** and add `amayloo.in`.
    Netlify shows the DNS records to add at your registrar (usually an `A` record and a `www` `CNAME`).
-   Netlify then issues a free HTTPS certificate automatically. Also set `www.amayloo.com` to redirect to `amayloo.com`.
+   Netlify then issues a free HTTPS certificate automatically. Also set `www.amayloo.in` to redirect to `amayloo.in`.
 
 ## 4. Deploy & edit the website
 
@@ -80,7 +80,7 @@ Search for `PLACEHOLDER` to find every value you still need to fill in.
 
 ## 5. Staff portal
 
-- Open `https://amayloo.com/staff` and log in with `STAFF_PASSWORD`.
+- Open `https://amayloo.in/staff` and log in with `STAFF_PASSWORD`.
 - **New check-in:** choose relation (Mother / Father / Parent / Guardian), parent's name and phone,
   child's name and age, and package. The timer starts immediately.
 - **Who is playing:** shows each child, remaining minutes (yellow = 5 min or less, red = overtime),
@@ -127,7 +127,7 @@ If the gallery becomes large (many hundreds of photos, or many visitors) you can
 | Problem | Fix |
 |---|---|
 | Staff login says "Server not configured" | Set `STAFF_PASSWORD` and `SESSION_SECRET` in Netlify, then redeploy. |
-| Prices or gallery do not show | Check the site is deployed with the `netlify/functions` folder; open `https://amayloo.com/api/config`. |
+| Prices or gallery do not show | Check the site is deployed with the `netlify/functions` folder; open `https://amayloo.in/api/config`. |
 | "Image too large" on upload | The app resizes photos; very large files may still be rejected. Try a smaller photo. |
 | Changes to the site are not visible | Run `./deploy.sh` again, then refresh with Ctrl+Shift+R. |
 

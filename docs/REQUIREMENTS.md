@@ -9,7 +9,7 @@ Read this first in any new session. It lists what the client asked for, what is 
 - The client edits the site themselves and deploys with a simple script.
 
 ## 2. Domain and hosting
-- Domain: `amayloo.com`. Register for 2 or 3 years at any registrar (Cloudflare Registrar, Namecheap, GoDaddy, and others are fine). Auto-renew on.
+- Domain: `amayloo.in`. Register for 2 or 3 years at any registrar (Cloudflare Registrar, Namecheap, GoDaddy, and others are fine). Auto-renew on.
 - **No email hosting.** The client only needs the domain. Contact messages are stored in the staff portal, and no email address is shown on the site.
 - Hosting: Netlify (free tier), with a static site plus Netlify Functions and Netlify Blobs for data.
 
@@ -112,7 +112,7 @@ npm run deploy           # production deploy (./deploy.sh)
 - Confirm GST wording on the prices page
 
 **Pending (needs the owner / account action):**
-- Buy `amayloo.com` at a registrar
+- Buy `amayloo.in` at a registrar
 - Netlify: create the site, set `STAFF_PASSWORD` and `SESSION_SECRET`, run deploy, add the custom domain, and optionally connect the GitHub repo for auto-deploy
 - GitHub repo `DevRahim/Amayloo` is currently **public**. Change to private in Settings if the code should not be visible.
 - The cloud session cannot see the owner's laptop folder `Amayloo` (Remote Control reports "not available for cloud sessions"). Work continues in `/home/user/amayloo` in the cloud, and the laptop gets changes with `git pull`.
@@ -124,7 +124,7 @@ npm run deploy           # production deploy (./deploy.sh)
 
 ## 11. Next steps (suggested order)
 1. Client supplies real details. Fill the `PLACEHOLDER` values in `netlify/lib/config.js` and `about.html`.
-2. Buy the domain, create the Netlify site, set environment variables, deploy, and attach `amayloo.com`.
+2. Buy the domain, create the Netlify site, set environment variables, deploy, and attach `amayloo.in`.
 3. Client does manual testing from the checklist in `README.md`.
 4. Fix anything found, add more checks to `tests/e2e.mjs` for new features, and deploy again.
 
