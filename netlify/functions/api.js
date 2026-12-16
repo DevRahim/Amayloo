@@ -72,12 +72,13 @@ export const handler = async (event) => {
     if (method === "GET" && route === "gallery") {
       const store = photos();
       const { blobs } = await store.list({ prefix: "photo/" });
-      const items = await Promise.all(
+      const found = await Promise.all(
         blobs.map(async (b) => {
-          const { metadata } = await store.getMetadata(b.key);
-          return { id: b.key.slice(6), ...metadata };
+          const meta = await store.getMetadata(b.key);
+          return meta ? { id: b.key.slice(6), ...meta.metadata } : null; // skip photos deleted mid-request
         })
       );
+      const items = found.filter(Boolean);
       items.sort((x, y) => (y.createdAt || 0) - (x.createdAt || 0));
       return json(200, { photos: items });
     }

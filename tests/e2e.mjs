@@ -41,6 +41,13 @@ await page.goto(BASE + "/", { waitUntil: "networkidle" });
 const navOk = await page.locator(".nav-links a").count();
 check("nav has 6 links", navOk === 6, `found ${navOk}`);
 
+// ---- Mobile menu opens and closes ----
+await page.goto(BASE + "/", { waitUntil: "networkidle" });
+const menuHiddenAtStart = !(await page.isVisible(".nav-links"));
+await page.click(".nav-toggle");
+const menuOpen = await page.isVisible(".nav-links");
+check("mobile menu opens on hamburger tap", menuHiddenAtStart && menuOpen);
+
 // ---- Contact form ----
 await page.goto(BASE + "/contact.html", { waitUntil: "networkidle" });
 await page.fill('#contact-form input[name=name]', "Test Parent");
